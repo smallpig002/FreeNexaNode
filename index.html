@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>视频网站 - 首页</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      background: #f5f5f7;
+      color: #222;
+    }
+
+    /* ============ 顶部导航 ============ */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      padding: 0 24px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+
+    .logo {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 22px; font-weight: bold;
+      color: #fb7299; cursor: pointer;
+    }
+    .logo svg { width: 28px; height: 28px; }
+
+    .search-box {
+      display: flex; align-items: center;
+      width: 380px; height: 40px;
+      background: #f1f2f6;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid transparent;
+      transition: border-color .2s;
+    }
+    .search-box:focus-within { border-color: #fb7299; }
+    .search-box input {
+      flex: 1; height: 100%;
+      padding: 0 14px;
+      border: none; outline: none;
+      background: transparent;
+      font-size: 14px;
+    }
+    .search-box button {
+      width: 48px; height: 100%;
+      border: none; cursor: pointer;
+      background: transparent;
+      font-size: 16px; color: #666;
+    }
+    .search-box button:hover { color: #fb7299; background: #e8e8ee; }
+
+    /* ---- 右上角登录区 ---- */
+    .nav-right { display: flex; align-items: center; }
+
+    .login-box {
+      display: flex; align-items: center;
+      height: 40px;
+      background: #f1f2f6;
+      border-radius: 20px;
+      padding: 0 6px 0 14px;
+      gap: 8px;
+    }
+    .login-box input {
+      width: 130px; height: 100%;
+      border: none; outline: none;
+      background: transparent;
+      font-size: 14px;
+    }
+    .login-box input::placeholder { color: #999; }
+    .login-btn {
+      height: 30px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 16px;
+      background: #fb7299;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .login-btn:hover { opacity: .85; }
+
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#fb7299,#ff9ab5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: #fff; font-size: 15px;
+      cursor: pointer;
+    }
+
+    /* ============ 密码登录对话框 ============ */
+    .dialog-mask {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,.45);
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s;
+    }
+    .dialog-mask.open { opacity: 1; pointer-events: auto; }
+
+    .dialog {
+      width: 360px; max-width: calc(100vw - 32px);
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.25);
+      transform: translateY(10px);
+      transition: transform .2s;
+    }
+    .dialog-mask.open .dialog { transform: translateY(0); }
+
+    .dialog h3 { font-size: 18px; margin-bottom: 6px; }
+    .dialog .dialog-user { font-size: 13px; color: #888; margin-bottom: 18px; }
+    .dialog .dialog-user b { color: #fb7299; }
+
+    .dialog label { display: block; font-size: 13px; color: #555; margin-bottom: 6px; }
+
+    .dialog .field {
+      width: 100%; height: 40px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .dialog .field:focus { border-color: #fb7299; }
+    .dialog .field.shake { animation: shake .35s; border-color: #e05d75; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .dialog .dialog-err { min-height: 18px; font-size: 12px; color: #e05d75; margin: 6px 0 14px; }
+
+    .dialog .dialog-actions { display: flex; gap: 10px; }
+    .dialog .dialog-actions button {
+      flex: 1; height: 40px;
+      border: none; border-radius: 8px;
+      font-size: 14px; cursor: pointer;
+      transition: opacity .2s;
+    }
+    .dialog .dialog-actions button:hover { opacity: .85; }
+    .dialog .dialog-actions .cancel { background: #f1f2f6; color: #555; }
+    .dialog .dialog-actions .ok { background: #fb7299; color: #fff; }
+
+    /* ============ 分类栏 ============ */
+    .categories {
+      display: flex; gap: 10px;
+      padding: 14px 24px;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      overflow-x: auto;
+    }
+    .categories span {
+      padding: 5px 16px;
+      border-radius: 16px;
+      background: #f1f2f6;
+      font-size: 13px;
+      color: #555;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .2s;
+    }
+    .categories span:hover { background: #e3e3ec; }
+    .categories span.active { background: #fb7299; color: #fff; }
+
+    /* ============ 视频网格 ============ */
+    .main { padding: 24px; }
+
+    .section-title {
+      font-size: 18px; font-weight: bold;
+      margin: 8px 0 16px;
+    }
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px; height: 16px;
+      background: #fb7299;
+      border-radius: 2px;
+      margin-right: 8px;
+      vertical-align: -2px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.12);
+    }
+
+    .thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+    .thumb::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 6px 10px;
+      font-size: 12px; color: #fff;
+      background: linear-gradient(transparent, rgba(0,0,0,.55));
+    }
+    .play-icon {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: rgba(0,0,0,.45);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 16px;
+    }
+
+    .card-info { padding: 12px; }
+    .card-title {
+      font-size: 14px; font-weight: 600;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-meta {
+      margin-top: 8px;
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: #999;
+    }
+
+    /* ============ 响应式 ============ */
+    @media (max-width: 768px) {
+      .search-box { width: 200px; }
+      .login-box input { width: 90px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <header>
+    <div class="nav-left">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="#fb7299">
+          <path d="M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm5 4v8l7-4-7-4z"/>
+        </svg>
+        视频站
+      </div>
+      <div class="search-box">
+        <input type="text" placeholder="搜素你喜欢的视频" />
+        <button type="button">🔍</button>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <!-- 右上角登录输入框 -->
+      <div class="login-box" id="loginBox">
+        <input type="text" id="usernameInput" placeholder="用户名" />
+        <button class="login-btn" id="loginBtn">登录</button>
+      </div>
+      <div class="avatar" id="avatar" title="我的账号">U</div>
+    </div>
+  </header>
+
+  <!-- 密码登录对话框 -->
+  <div class="dialog-mask" id="dialogMask">
+    <div class="dialog">
+      <h3>输入密码</h3>
+      <div class="dialog-user">账号：<b id="dialogUser"></b></div>
+      <label for="passwordInput">密码</label>
+      <input type="password" id="passwordInput" class="field" placeholder="请输入密码" autocomplete="off" />
+      <div class="dialog-err" id="dialogErr"></div>
+      <div class="dialog-actions">
+        <button class="cancel" id="dialogCancel">取消</button>
+        <button class="ok" id="dialogOk">确认登录</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分类栏 -->
+  <nav class="categories" id="categories">
+    <span class="active">推荐</span>
+    <span>游戏</span>
+    <span>音乐</span>
+    <span>科技</span>
+    <span>影视</span>
+    <span>美食</span>
+    <span>生活</span>
+    <span>舞蹈</span>
+    <span>体育</span>
+    <span>知识</span>
+  </nav>
+
+  <!-- 视频列表 -->
+  <main class="main">
+    <div class="section-title">为你推荐</div>
+    <div class="grid" id="videoGrid"></div>
+  </main>
+
+  <script>
+    /* ===== 生成示例视频卡片 ===== */
+    const titles = [
+      "【4K】绝美风景混剪，看完直接治愈！",
+      "一小时学会 Python 数据分析",
+      "年度最佳游戏盘点 TOP20",
+      "新手做饭教程：从零开始学做菜",
+      "百万播放的鬼畜全明星",
+      "深夜电台：边听边学",
+      "户外徒步 Vlog：雪山之旅",
+      "一分钟看懂量子力学",
+      "手速惊人的钢琴改编曲",
+      "城市夜景延时摄影合集",
+      "办公室健身：每天五分钟",
+      "纪录片《海洋》精彩片段"
+    ];
+    const colors = [
+      ["#667eea","#764ba2"], ["#f093fb","#f5576c"], ["#4facfe","#00f2fe"],
+      ["#43e97b","#38f9d7"], ["#fa709a","#fee140"], ["#30cfd0","#330867"],
+      ["#a8edea","#fed6e3"], ["#ff9a9e","#fecfef"], ["#5ee7df","#b490ca"],
+      ["#cfd9df","#e2ebf0"], ["#f794a4","#f3e29f"], ["#84fab0","#8fd3f4"]
+    ];
+    const upNames = ["UP主小明","剪辑师阿强","音乐仓库","科技前线","美食家老王","夜猫子频道","旅途记","知识胶囊","钢琴少年","城市观察员","健身房达人","海洋纪录片"];
+    const views = ["1.2万","3.5万","8.9万","2.1万","45万","6.7万","1.8万","12万","9.9万","5.4万","3万","21万"];
+
+    const grid = document.getElementById("videoGrid");
+    grid.innerHTML = titles.map((t, i) => `
+      <div class="card">
+        <div class="thumb" data-label="${upNames[i]}" style="background:linear-gradient(135deg,${colors[i][0]},${colors[i][1]})">
+          <div class="play-icon">▶</div>
+        </div>
+        <div class="card-info">
+          <div class="card-title">${t}</div>
+          <div class="card-meta">
+            <span>👤 ${upNames[i]}</span>
+            <span>👁 ${views[i]}</span>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    /* ===== 登录逻辑：用户名 → 密码对话框 ===== */
+    const loginBox = document.getElementById("loginBox");
+    const avatar = document.getElementById("avatar");
+    const input = document.getElementById("usernameInput");
+    const btn = document.getElementById("loginBtn");
+
+    const mask = document.getElementById("dialogMask");
+    const dialogUser = document.getElementById("dialogUser");
+    const pwdInput = document.getElementById("passwordInput");
+    const dialogErr = document.getElementById("dialogErr");
+    let pendingName = "";
+
+    /* 第一步：输入用户名，点登录或回车 → 弹出密码对话框 */
+    btn.addEventListener("click", openDialog);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") openDialog(); });
+
+    function openDialog() {
+      const name = input.value.trim();
+      if (!name) {
+        input.placeholder = "请输入用户名";
+        input.focus();
+        return;
+      }
+      pendingName = name;
+      dialogUser.textContent = name;
+      pwdInput.value = "";
+      dialogErr.textContent = "";
+      mask.classList.add("open");
+      setTimeout(() => pwdInput.focus(), 60);
+    }
+
+    /* 对话框：确认 / 取消 */
+    document.getElementById("dialogOk").addEventListener("click", confirmLogin);
+    document.getElementById("dialogCancel").addEventListener("click", closeDialog);
+    pwdInput.addEventListener("keydown", e => { if (e.key === "Enter") confirmLogin(); });
+    mask.addEventListener("click", e => { if (e.target === mask) closeDialog(); });
+
+    function confirmLogin() {
+      const pwd = pwdInput.value;
+      if (!pwd) {
+        dialogErr.textContent = "请输入密码";
+        pwdInput.classList.remove("shake");
+        void pwdInput.offsetWidth;
+        pwdInput.classList.add("shake");
+        pwdInput.focus();
+        return;
+      }
+      doLogin(pendingName);
+      closeDialog();
+    }
+
+    function closeDialog() {
+      mask.classList.remove("open");
+    }
+
+    function doLogin(name) {
+      localStorage.setItem("loginName", name);
+      loginBox.style.display = "none";
+      avatar.style.display = "flex";
+      avatar.textContent = name[0].toUpperCase();
+      avatar.title = name;
+    }
+
+    /* 页面加载时恢复登录状态 */
+    const savedName = localStorage.getItem("loginName");
+    if (savedName) doLogin(savedName);
+
+    /* ===== 分类切换 ===== */
+    document.getElementById("categories").addEventListener("click", e => {
+      if (e.target.tagName !== "SPAN") return;
+      document.querySelectorAll(".categories span").forEach(s => s.classList.remove("active"));
+      e.target.classList.add("active");
+    });
+  </script>
+</body>
+</html>
